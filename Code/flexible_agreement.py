@@ -18,6 +18,27 @@ CODE_LEVELS = ("level3", "level2", "level1")
 LEVEL1_ONLY_CODE = "00-00-00"
 
 
+
+NARRATIVE_AVAILABILITY_FILE = Path(__file__).resolve().parents[1] / 'Data' / 'narrative_availability.csv'
+
+def attach_narrative_availability(master: pd.DataFrame) -> pd.DataFrame:
+    if 'has_original_narrative' not in master:
+        flags = pd.read_csv(NARRATIVE_AVAILABILITY_FILE, dtype=str, keep_default_na=False)
+        if flags.ident.duplicated().any():
+            raise ValueError('Duplicate narrative-availability identifiers')
+        master = master.merge(flags[['ident', 'has_original_narrative']], on='ident',
+                              how='left', validate='one_to_one')
+    values = master['has_original_narrative'].astype(str).str.lower()
+    if not values.isin(['true', 'false', '1', '0']).all():
+        raise ValueError('Missing or invalid original-narrative availability')
+    master = master.copy()
+    master['has_original_narrative'] = values.isin(['true', '1'])
+    return master
+
+def experiment_is_eligible(record: pd.Series, experiment: str) -> bool:
+    return experiment != 'EXP3' or bool(record['has_original_narrative'])
+
+
 def clean_code(value: object) -> str | None:
     if pd.isna(value):
         return None
@@ -88,10 +109,13 @@ def bootstrap_ci(values: np.ndarray, rng: np.random.Generator) -> tuple[float, f
 
 
 def calculate_record_metrics(master: pd.DataFrame) -> pd.DataFrame:
+    master = attach_narrative_availability(master)
     rows: list[dict[str, object]] = []
     for _, record in master.iterrows():
         phy_full = physician_set(record)
         for experiment in EXPERIMENTS:
+            if not experiment_is_eligible(record, experiment):
+                continue
             exp_full = experiment_set(record, experiment)
             for level in CODE_LEVELS:
                 phy = set_at_level(phy_full, level)
@@ -141,7 +165,14 @@ def aggregate_metrics(record_metrics: pd.DataFrame) -> pd.DataFrame:
             "excluded_noncomparable_records": len(group) - len(comparable),
         }
         for name, values in measures.items():
-            low, high = bootstrap_ci(values, rng)
+            if experiment == 'EXP3':
+                old_n = int(((record_metrics['experiment'] == 'EXP1') &
+                             (record_metrics['level'] == level) & record_metrics['comparable']).sum())
+                bootstrap_ci(np.zeros(old_n), rng)
+                exp3_rng = np.random.default_rng(RANDOM_SEED + 3 + CODE_LEVELS.index(level) * 10 + list(measures).index(name))
+                low, high = bootstrap_ci(values, exp3_rng)
+            else:
+                low, high = bootstrap_ci(values, rng)
             row[name] = float(values.mean()) if len(values) else np.nan
             row[f"{name}_ci_low"] = low
             row[f"{name}_ci_high"] = high
@@ -156,7 +187,9 @@ For each record, physician direct, underlying, and contributory codes are pooled
 into one set. Each experiment's direct, underlying, and contributory codes are
 pooled in the same way. Code type, order, and duplicate occurrences are ignored.
 
-Records are included whenever the physician set contains at least one code. An
+EXP3 is restricted to records with a nonempty original va_narrative.
+Other experiments retain their existing cohorts. Within each experiment cohort,
+records are included whenever the physician set contains at least one code. An
 empty experiment set remains in the denominator and receives zero for exact-set
 agreement, any overlap, and Jaccard similarity.
 

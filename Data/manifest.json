@@ -30,7 +30,7 @@
         "EXP2_underlying",
         "EXP2_contrib_set"
       ],
-      "sha256": "a2c19565a53df90adfc42fb955c564dca08fb98c90db46904b34497b8bbf6c48"
+      "sha256": "e2cf370182a119f69b8ce8d8a827aa4fab11848cdb52b1fe1add66efd43c35b0"
     },
     "EXP3.csv": {
       "rows": 5150,
@@ -89,6 +89,14 @@
     },
     "MEIRU_CODS_LIST.txt": {
       "sha256": "f4e9336c819cb5bc575c7410d0514db34c4363deffd9ad491a42404dd80b3ac7"
+    },
+    "narrative_availability.csv": {
+      "sha256": "e7f3ee1f7e01adb4adef2bfe462378a9dedc864b8c4dc69695b5ef60a32042b8",
+      "rows": 5150,
+      "columns": [
+        "ident",
+        "has_original_narrative"
+      ]
     }
   }
 }

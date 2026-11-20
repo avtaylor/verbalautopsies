@@ -50,3 +50,18 @@ in the supplied CSVs and are not applied twice by the analysis runner.
 Supporting inputs are `va_type.csv`, `age_sex.csv`, `MEIRU_CODS_LIST.txt` and
 `ucod_only_level1.csv`. The manifest records the files' schemas and hashes.
 No narratives, confidence values, explanations or evidence are required.
+
+
+## EXP3 flexible agreement correction, 16 November 2026
+
+EXP3 flexible agreement includes only records with original narratives, using
+the boolean has_original_narrative in Data/narrative_availability.csv. The flag
+is extracted from nonempty va_narrative in All_Naratives.xlsx without exporting
+narrative text. Regenerating the data additionally requires All_Naratives.xlsx
+in the source folder. Both flexible variants use this cohort restriction.
+The all-cause pooled denominators are 3,821 at Level 1 and 3,599 at Levels 2â€“3.
+Other experiments keep their existing cohorts, estimates and intervals.
+Exact agreement, CCC and CSMF definitions are unchanged.
+EXP3 bootstrap seeds are derived from the base seed, level and measure.
+The old random stream is advanced by the former cohort size to preserve the
+other experiments' confidence intervals exactly.

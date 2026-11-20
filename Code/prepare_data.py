@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 import pandas as pd
 import normalization as norm
+from narrative_availability import extract_availability
 
 DEFAULT_DATA = Path(__file__).resolve().parents[1] / 'Data'
 SUPPORT_FILES = ('va_type.csv', 'age_sex.csv', 'ucod_only_level1.csv', 'MEIRU_CODS_LIST.txt')
@@ -19,7 +20,7 @@ def copy_support_files(source, target):
 def update_manifest(target):
     path = target / 'manifest.json'
     manifest = json.loads(path.read_text(encoding='utf-8'))
-    for name in SUPPORT_FILES:
+    for name in (*SUPPORT_FILES, 'narrative_availability.csv'):
         entry = {'sha256': hashlib.sha256((target / name).read_bytes()).hexdigest()}
         if name.endswith('.csv'):
             frame = pd.read_csv(target / name, dtype=str)
@@ -45,6 +46,7 @@ def main():
     norm.CODEBOOK_FILE = target / 'MEIRU_CODS_LIST.txt'
     norm.EXPERIMENT_FILES = {f'EXP{i}': source / f'EXP{i}.xlsx' for i in range(1, 6)}
     norm.PHY_FILE = source / 'PHY.xlsx'
+    extract_availability(source / 'All_Naratives.xlsx').to_csv(target / 'narrative_availability.csv', index=False)
     _, lookup = norm.parse_codebook()
     frames = {}
     phy = norm.load_phy(lookup)

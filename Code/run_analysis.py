@@ -36,6 +36,12 @@ def build_master(data_dir):
     validate(demographics, 'age_sex')
     master = master.merge(demographics[['ident', 'Age', 'Sex']], on='ident',
                           how='left', validate='one_to_one')
+    flags = pd.read_csv(data_dir / 'narrative_availability.csv', dtype=str, keep_default_na=False)
+    validate(flags, 'narrative_availability')
+    master = master.merge(flags[['ident', 'has_original_narrative']], on='ident',
+                          how='left', validate='one_to_one')
+    if not master.has_original_narrative.str.lower().isin(['true', 'false', '1', '0']).all():
+        raise ValueError('Missing or invalid narrative availability')
     return master
 
 def main():
