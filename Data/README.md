@@ -26,18 +26,3 @@ Supporting inputs copied unchanged from the original source folder:
 
 The runner needs no input outside this folder. Age and sex are available for
 demographic stratification; the current agreement calculations remain unchanged.
-
-
-## EXP3 flexible agreement correction, 16 November 2026
-
-EXP3 flexible agreement includes only records with original narratives, using
-the boolean has_original_narrative in Data/narrative_availability.csv. The flag
-is extracted from nonempty va_narrative in All_Naratives.xlsx without exporting
-narrative text. Regenerating the data additionally requires All_Naratives.xlsx
-in the source folder. Both flexible variants use this cohort restriction.
-The all-cause pooled denominators are 3,821 at Level 1 and 3,599 at Levels 2â€“3.
-Other experiments keep their existing cohorts, estimates and intervals.
-Exact agreement, CCC and CSMF definitions are unchanged.
-EXP3 bootstrap seeds are derived from the base seed, level and measure.
-The old random stream is advanced by the former cohort size to preserve the
-other experiments' confidence intervals exactly.
